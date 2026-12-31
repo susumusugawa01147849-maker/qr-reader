@@ -55,7 +55,9 @@ button {
 <button id="startButton" onclick="startScan()">
   カメラ起動
 </button>
-
+<button onclick="sendTest()">
+  GAS送信テスト
+</button>
 <div id="reader"></div>
 
 <p id="result">QRコードを読み取ってください</p>
@@ -151,6 +153,36 @@ function startScan() {
 
 }
 
+// GASへの送信テスト
+function sendTest() {
+
+  const testValue = "ANDROID-TEST-12345";
+
+  document.getElementById("result").innerText =
+    "GASへ送信中です...";
+
+  fetch(GAS_URL, {
+    method: "POST",
+    mode: "no-cors",
+    body: new URLSearchParams({
+      qr: testValue
+    })
+  })
+  .then(function() {
+
+    document.getElementById("result").innerText =
+      "送信要求を出しました。スプレッドシートを確認してください。";
+
+  })
+  .catch(function(error) {
+
+    document.getElementById("result").innerText =
+      "送信エラー：" + error;
+
+  });
+
+}
+      
 </script>
 
 </body>
