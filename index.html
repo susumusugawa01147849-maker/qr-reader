@@ -1,0 +1,157 @@
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport"
+      content="width=device-width, initial-scale=1">
+
+<title>QRコード読み取り</title>
+
+<script src="https://unpkg.com/html5-qrcode"></script>
+
+<style>
+body {
+  font-family: sans-serif;
+  text-align: center;
+  padding: 15px;
+  background: #f5f5f5;
+}
+
+h2 {
+  color: #333;
+}
+
+button {
+  font-size: 20px;
+  padding: 14px 30px;
+  margin: 10px;
+  border: none;
+  border-radius: 8px;
+  background: #1976d2;
+  color: white;
+}
+
+#reader {
+  width: 100%;
+  max-width: 400px;
+  margin: 15px auto;
+}
+
+#result {
+  font-size: 17px;
+  background: white;
+  padding: 15px;
+  border-radius: 8px;
+  word-break: break-all;
+}
+</style>
+</head>
+
+<body>
+
+<h2>QRコード読み取り</h2>
+
+<button id="startButton" onclick="startScan()">
+  カメラ起動
+</button>
+
+<div id="reader"></div>
+
+<p id="result">QRコードを読み取ってください</p>
+
+<form id="sendForm"
+      method="POST"
+      target="hiddenFrame">
+
+  <input type="hidden"
+         name="qr"
+         id="qrValue">
+</form>
+
+<iframe name="hiddenFrame"
+        style="display:none">
+</iframe>
+
+<script>
+
+// GASのウェブアプリURLを入力
+const GAS_URL = "ここにGASのURLを入力";
+
+let scanner;
+let scanning = false;
+
+// カメラ起動
+function startScan() {
+
+  if (scanning) return;
+
+  scanning = true;
+
+  document.getElementById("startButton").disabled = true;
+
+  document.getElementById("result").innerText =
+    "QRコードをカメラにかざしてください";
+
+  scanner = new Html5Qrcode("reader");
+
+  scanner.start(
+    { facingMode: "environment" },
+
+    {
+      fps: 10,
+      qrbox: 250
+    },
+
+    function(decodedText) {
+
+      // 読み取りを停止
+      scanner.stop().then(function() {
+
+        scanning = false;
+
+        document.getElementById("startButton").disabled = false;
+
+        // 読み取った値を表示
+        document.getElementById("result").innerText =
+          "読み取り値：" + decodedText +
+          "\n\nGASへ送信しました。";
+
+        // GASへ送信
+        document.getElementById("qrValue").value =
+          decodedText;
+
+        document.getElementById("sendForm").action =
+          GAS_URL;
+
+        document.getElementById("sendForm").submit();
+
+      }).catch(function(err) {
+
+        scanning = false;
+        document.getElementById("startButton").disabled = false;
+
+        document.getElementById("result").innerText =
+          "カメラ停止エラー：" + err;
+
+      });
+
+    }
+
+  ).catch(function(err) {
+
+    scanning = false;
+
+    document.getElementById("startButton").disabled = false;
+
+    document.getElementById("result").innerText =
+      "カメラ起動エラー：" + err;
+
+  });
+
+}
+
+</script>
+
+</body>
+</html>
